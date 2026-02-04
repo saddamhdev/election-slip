@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Voter List First Page Extractor API 1
+  version: 1.0.0
+  description: >
+    Upload a voter list PDF. The API always extracts and returns
+    structured data from the FIRST PAGE only Good.
+
+paths:
+  /api/v1/voter-list/first-page:
+    post:
+      summary: Extract first page metadata from voter list PDF
+      operationId: extractFirstPage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Voter list PDF file
+      responses:
+        '200':
+          description: Successfully extracted first page data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FirstPageResponse'
+        '400':
+          description: Invalid PDF or missing data
+        '500':
+          description: OCR or processing failure
+        '403':
+          description: Access denied
+
+components:
+  schemas:
+    FirstPageResponse:
+      type: object
+      required:
+        - country
+        - authority
+        - listType
+        - gender
+        - district
+        - upazila
+        - municipality
+        - wardNo
+        - voterArea
+        - voterAreaCode
+        - totalVoters
+        - totalMaleVoters
+        - publicationDate
+      properties:
+        country:
+          type: string
+          example: বাংলাদেশ
+        authority:
+          type: string
+          example: নির্বাচন কমিশন
+        listType:
+          type: string
+          example: ভোটার তালিকা
+        gender:
+          type: string
+          enum: [পুরুষ, মহিলা, অন্যান্য]
+          example: পুরুষ
+        district:
+          type: string
+          example: জয়পুরহাট
+        upazila:
+          type: string
+          example: জয়পুরহাট সদর
+        municipality:
+          type: string
+          example: জয়পুরহাট পৌরসভা
+        wardNo:
+          type: string
+          example: "02"
+        voterArea:
+          type: string
+          example: খঞ্জনপুর উত্তরপাড়া
+        voterAreaCode:
+          type: string
+          example: "0008"
+        totalVoters:
+          type: integer
+          example: 780
+        totalMaleVoters:
+          type: integer
+          example: 382
+        publicationDate:
+          type: string
+          format: date
+          example: "2025-11-24"
